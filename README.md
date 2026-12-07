@@ -1,5 +1,13 @@
 # Expense Sharing Backend (Splitwise-like System)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
+    <img src=".github/assets/banner-dark.svg" width="100%" alt="Expense Sharing: equal, exact and percentage split types shown as split bars.">
+  </picture>
+</p>
+
 A **Splitwise-inspired Expense Sharing Backend** built using **Spring Boot** and **PostgreSQL**. This project allows users to create groups, add members, record shared expenses, split expenses among group members, and view simplified balances (who owes whom and how much).
 
 This project follows **clean layered architecture** and is designed to be **beginner-friendly, interview-ready, and production-aligned**.
@@ -8,7 +16,7 @@ This project follows **clean layered architecture** and is designed to be **begi
 
 ## 🚀 Tech Stack
 
-* **Backend:** Java, Spring Boot
+* **Backend:** Java 25, Spring Boot 3.5.9
 * **Database:** PostgreSQL
 * **ORM:** Spring Data JPA (Hibernate)
 * **API Testing:** Postman
@@ -165,7 +173,7 @@ The database schema is designed **exactly according to the implemented JPA entit
 * `to_user` (FK → users.id)
 * `amount` (DOUBLE)
 
-> The **balance table** stores simplified net balances so the system does not need to recalculate balances repeatedly.
+> The **balance** table stores one running amount per (from user, to user) pair. `BalanceService.simplifyBalance` can net opposite balances, but `ExpenseService` does not call it yet.
 
 ---
 
@@ -202,7 +210,7 @@ PostgreSQL
 
 ### Balance APIs
 
-* `GET /balances/{userId}` → View balances for a user
+* `GET /balances/user/{userId}` → Balances where the user is the one who owes
 
 ---
 
@@ -224,48 +232,34 @@ Interviewers can directly verify endpoints using this link.
 
 ### Prerequisites
 
-* Java 17+
-* Maven
+* JDK 25 (set in `pom.xml`)
 * PostgreSQL
+* Maven (the project includes `mvnw`)
 
 ### Steps
 
-1. Clone the repository
-2. Create PostgreSQL database:
+1. Clone the repository and go to the project folder:
+
+   ```bash
+   git clone https://github.com/Nayeemshaik29/CredResolve-Assignment.git
+   cd CredResolve-Assignment/expense-sharing
+   ```
+2. Create the PostgreSQL database:
 
    ```sql
    CREATE DATABASE expense_sharing;
    ```
-3. Update `application.properties` with DB credentials and port:
-
-   ```properties
-   server.port=8089
-   ```
+3. Set your own database user and password in `src/main/resources/application.properties`. The port is `8089`.
 4. Run the application:
 
    ```bash
-   mvn spring-boot:run
+   ./mvnw spring-boot:run
    ```
-5. Application starts at:
-
-   ```
-   http://localhost:8089
-   ```
-
-```sql
-   CREATE DATABASE expense_sharing;
-```
-
-3. Update `application.properties` with DB credentials
-4. Run the application:
+5. The API is at `http://localhost:8089`. For example, create a user:
 
    ```bash
-   mvn spring-boot:run
-   ```
-5. Application starts at:
-
-   ```
-   http://localhost:8089
+   curl -X POST http://localhost:8089/users -H 'Content-Type: application/json' \
+     -d '{"name":"Asha","email":"asha@example.com"}'
    ```
 
 ---
@@ -277,7 +271,7 @@ Interviewers can directly verify endpoints using this link.
 
 * Clean layered architecture
 * Proper relational database design
-* Simplified balance computation
+* Balances stored per pair of users (who owes whom)
 * Public Postman collection for API verification
 * Beginner-friendly yet interview-ready
 
@@ -292,7 +286,16 @@ Interviewers can directly verify endpoints using this link.
 
 ---
 
+## Known gaps
+
+- Money amounts are `double`, which can drift by fractions of a cent. `BigDecimal` is the usual fix.
+- Netting opposite balances (`simplifyBalance`) is written but not wired into adding an expense.
+- `src/main/resources/application.properties` holds the database password as a literal. Use an environment variable and change it if it is in use anywhere.
+- There are no unit tests yet, only the default context test.
+
+---
+
 ### 👤 Author
 
-**Nayeem Shaik**
-Backend Developer | Java | Spring Boot | PostgreSQL
+**Shaik Nayeem Basha**, Associate Software Engineer.
+[GitHub](https://github.com/Nayeemshaik29) · [LinkedIn](https://www.linkedin.com/in/Nayeemshaik29)
